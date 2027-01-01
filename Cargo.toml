@@ -1,0 +1,41 @@
+[package]
+name = "ineedspace"
+version = "0.1.0"
+edition = "2021"
+description = "Lightweight local agent workspace, built in Rust"
+license = "MIT"
+
+[lib]
+name = "ineedspace"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ineedspace"
+path = "src/main.rs"
+
+[features]
+default = ["gui"]
+gui = ["dep:eframe"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Decode screencast frames, attachment thumbnails, and downscale
+# image attachments before they ride to the model (regression).
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp"] }
+base64 = "0.22"
+# Plain ws:// to loopback CDP only, no TLS needed.
+tungstenite = { version = "0.28", default-features = false, features = ["handshake"] }
+
+[target.'cfg(not(windows))'.dependencies]
+eframe = { version = "0.33", optional = true, default-features = false, features = ["glow", "default_fonts", "x11", "wayland"] }
+
+[target.'cfg(windows)'.dependencies]
+eframe = { version = "0.33", optional = true, default-features = false, features = ["glow", "default_fonts"] }
+
+[profile.release]
+opt-level = 2
+lto = "thin"
+codegen-units = 1
+strip = true
+
